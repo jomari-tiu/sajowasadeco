@@ -1,0 +1,12 @@
+{
+  "name": "jowasadeco-inventory",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "build": "pnpm -r build",
+    "db:up": "docker compose up -d db",
+    "db:down": "docker compose down",
+    "db:setup": "pnpm --filter server db:setup"
+  },
+  "packageManager": "pnpm@10.34.5"
+}
