@@ -2,7 +2,7 @@
  * Starter data loaded by `pnpm db:seed:data`, tailored for a purified / mineral water
  * refilling station.
  *
- * ✏️  Replace these with Sajowasadeco's real categories, locations, suppliers and products
+ * ✏️  Replace these with Sajowasedeco's real categories, locations, suppliers and products
  *     after the workflow walk-through. Items reference categories / suppliers by NAME, and
  *     opening stock by LOCATION NAME, so you only edit plain text here.
  *

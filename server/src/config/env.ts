@@ -16,7 +16,7 @@ const envSchema = z.object({
     .transform((v) => v.split(",").map((s) => s.trim()).filter(Boolean)),
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   // Administrator account created by `pnpm db:seed`
-  SEED_ADMIN_NAME: z.string().trim().min(1).max(120).default("Sajowasadeco Admin"),
+  SEED_ADMIN_NAME: z.string().trim().min(1).max(120).default("Sajowasedeco Admin"),
   SEED_ADMIN_EMAIL: z.string().email().optional(),
   SEED_ADMIN_PASSWORD: z.string().min(8).optional(),
 });

@@ -1,6 +1,6 @@
-# Sajowasadeco Inventory System (MVP)
+# Sajowasedeco Inventory System (MVP)
 
-A simple, secure inventory system for **Sajowasadeco**: track items, stock across locations, every stock movement, and reports.
+A simple, secure inventory system for **Sajowasedeco**: track items, stock across locations, every stock movement, and reports.
 
 ## How it works
 
@@ -39,7 +39,7 @@ pnpm dev                         # API on :4000, web on :5173
 
 Open http://localhost:5173 and log in as the administrator:
 
-- **Email:** `SEED_ADMIN_EMAIL` in `server/.env` (default `admin@sajowasadeco.com`)
+- **Email:** `SEED_ADMIN_EMAIL` in `server/.env` (default `admin@sajowasedeco.com`)
 - **Password:** `SEED_ADMIN_PASSWORD` in `server/.env` (8+ characters, upper, lower and a number)
 
 The seeder creates **only the admin**. The admin then creates everyone else from **Setup → Users**:
@@ -68,7 +68,7 @@ Useful scripts (run in `server/`): `pnpm db:generate` (new migration after editi
 
 **Safe on every deploy:** records are matched by name / SKU and only missing ones are added. Opening stock is applied only to newly created items, so redeploying never doubles stock. Sample activity only runs on a database where no stock has gone out yet.
 
-**Using real company data:** edit `server/src/db/seed-data.ts` and replace the sample categories, locations, suppliers and items with Sajowasadeco's own. Items refer to categories, suppliers and locations by name. The seeder checks the file for typos (unknown category, duplicate SKU, etc.) before writing anything.
+**Using real company data:** edit `server/src/db/seed-data.ts` and replace the sample categories, locations, suppliers and items with Sajowasedeco's own. Items refer to categories, suppliers and locations by name. The seeder checks the file for typos (unknown category, duplicate SKU, etc.) before writing anything.
 
 Typical deploy: `pnpm install && pnpm build && pnpm --filter server db:setup:prod && pnpm --filter server start`
 
