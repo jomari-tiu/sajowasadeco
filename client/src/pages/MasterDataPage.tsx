@@ -43,7 +43,7 @@ const CONFIG: Record<MasterResource, { title: string; singular: string; descript
     title: "Locations",
     icon: MapPin,
     singular: "location",
-    description: "Warehouses, branches or storage areas where stock is kept.",
+    description: "Your refilling station, stock room or other branches where stock is kept.",
     fields: [
       { name: "name", label: "Name", required: true },
       { name: "address", label: "Address", type: "textarea" },

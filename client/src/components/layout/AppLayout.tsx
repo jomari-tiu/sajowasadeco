@@ -7,6 +7,7 @@ import {
   BarChart3,
   Boxes,
   ChevronDown,
+  Droplets,
   ChevronRight,
   ClipboardCheck,
   FolderTree,
@@ -98,7 +99,7 @@ function Brand() {
   return (
     <Link to="/" className="flex h-16 items-center gap-2.5 px-5">
       <div className="relative grid size-9 place-items-center rounded-xl bg-white text-primary shadow-sm">
-        <Boxes className="size-5" />
+        <Droplets className="size-5" />
         <span className="bg-highlight absolute -top-0.5 -right-0.5 size-2.5 rounded-full ring-2 ring-sidebar" />
       </div>
       <div className="leading-tight">

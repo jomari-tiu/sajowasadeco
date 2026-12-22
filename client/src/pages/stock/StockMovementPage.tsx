@@ -13,7 +13,7 @@ import { ConfirmDetails, Field, PageHeader, useConfirm } from "@/components/comm
 import { SelectField } from "@/components/SelectField";
 import { useAllItems, useAllMaster, useRecordMovement, useStockOnHand } from "@/hooks/queries";
 import { errorMessage } from "@/lib/api";
-import { capitalize, formatNumber } from "@/lib/format";
+import { formatNumber, reasonLabel } from "@/lib/format";
 
 type Mode = "in" | "out" | "transfer";
 
@@ -24,9 +24,9 @@ const REASONS: Record<Exclude<Mode, "transfer">, string[]> = {
 
 const COPY: Record<Mode, { title: string; description: string; submit: string; icon: LucideIcon }> = {
   in: {
-    icon: ArrowDownToLine, title: "Stock In", description: "Record goods received into a location (purchases, returns, opening stock).", submit: "Receive stock" },
-  out: { icon: ArrowUpFromLine, title: "Stock Out", description: "Record goods leaving a location (sales, internal use, damaged or expired).", submit: "Release stock" },
-  transfer: { icon: ArrowLeftRight, title: "Transfer", description: "Move stock from one location to another.", submit: "Transfer stock" },
+    icon: ArrowDownToLine, title: "Stock In", description: "Record deliveries from suppliers into the stock room or station (containers, seals, filters, supplies).", submit: "Receive stock" },
+  out: { icon: ArrowUpFromLine, title: "Stock Out", description: "Record supplies used for refills and maintenance, items sold, and damaged or leaking containers.", submit: "Release stock" },
+  transfer: { icon: ArrowLeftRight, title: "Transfer", description: "Move stock between locations, for example from the stock room to the refilling station.", submit: "Transfer stock" },
 };
 
 const lineSchema = z.object({
@@ -129,7 +129,7 @@ export default function StockMovementPage({ mode }: { mode: Mode }) {
                   ] as [string, string][])
                 : ([
                     ["Location", locName(v.locationId)],
-                    ["Reason", capitalize(v.reason ?? "")],
+                    ["Reason", reasonLabel(v.reason ?? "")],
                   ] as [string, string][])),
               ...(mode === "in" && v.supplierId
                 ? ([["Supplier", sups?.data.find((s) => s.id === v.supplierId)?.name ?? "—"]] as [string, string][])
@@ -206,7 +206,7 @@ export default function StockMovementPage({ mode }: { mode: Mode }) {
                     <SelectField
                       value={field.value ?? null}
                       onChange={(v) => field.onChange(v ?? undefined)}
-                      options={REASONS[mode].map((r) => ({ value: r, label: capitalize(r) }))}
+                      options={REASONS[mode].map((r) => ({ value: r, label: reasonLabel(r) }))}
                     />
                   )}
                 />

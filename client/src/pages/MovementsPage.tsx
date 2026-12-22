@@ -5,11 +5,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { PageHeader, Pagination, TableMessage } from "@/components/common";
+import { InfoTip, PageHeader, Pagination, TableMessage } from "@/components/common";
 import { SelectField } from "@/components/SelectField";
 import { MovementBadge, Qty } from "@/components/movement";
 import { useAllMaster, useMovements } from "@/hooks/queries";
-import { capitalize, formatDateTime, movementLabel } from "@/lib/format";
+import { formatDateTime, movementLabel, reasonLabel } from "@/lib/format";
 import type { MovementType } from "@/lib/types";
 
 export default function MovementsPage() {
@@ -74,7 +74,10 @@ export default function MovementsPage() {
                 <TableHead className="hidden md:table-cell">Location</TableHead>
                 <TableHead className="hidden lg:table-cell">Reference</TableHead>
                 <TableHead className="hidden lg:table-cell">By</TableHead>
-                <TableHead className="text-right">Qty</TableHead>
+                <TableHead className="text-right">
+                  Qty
+                  <InfoTip content="The change in stock for that location: + means stock came in, − means stock went out. It is not the remaining balance." />
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -93,7 +96,7 @@ export default function MovementsPage() {
                     <TableCell>
                       <MovementBadge type={m.type} />
                       <div className="text-muted-foreground mt-0.5 text-xs">
-                        {capitalize(m.reason)}
+                        {reasonLabel(m.reason)}
                         {m.supplierName ? ` · ${m.supplierName}` : ""}
                       </div>
                     </TableCell>
@@ -104,7 +107,7 @@ export default function MovementsPage() {
                     </TableCell>
                     <TableCell className="text-muted-foreground hidden lg:table-cell">{m.userName}</TableCell>
                     <TableCell className="text-right">
-                      <Qty value={m.quantity} unit={m.itemUnit} />
+                      <Qty value={m.quantity} unit={m.itemUnit} location={m.locationName} />
                     </TableCell>
                   </TableRow>
                 ))

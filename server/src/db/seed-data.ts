@@ -1,9 +1,17 @@
 /**
- * Starter data loaded by `pnpm db:seed:data`.
+ * Starter data loaded by `pnpm db:seed:data`, tailored for a purified / mineral water
+ * refilling station.
  *
- * ✏️  Replace these with Sajowasadeco's real categories, locations, suppliers and products.
- *     Items reference categories / suppliers by NAME, and opening stock by LOCATION NAME,
- *     so you only edit plain text here.
+ * ✏️  Replace these with Sajowasadeco's real categories, locations, suppliers and products
+ *     after the workflow walk-through. Items reference categories / suppliers by NAME, and
+ *     opening stock by LOCATION NAME, so you only edit plain text here.
+ *
+ * Notes on the model:
+ *   - Water itself is produced on demand and is not tracked as stock. What IS tracked are the
+ *     physical goods: containers, caps, seals, labels, bottles, filters, salt, sanitation
+ *     supplies and dispensers/accessories for resale.
+ *   - Consumables used per refill (cap seals, caps, stickers) are tracked in pieces so daily
+ *     usage can be recorded exactly. Internal-use items have a selling price of 0.
  *
  * Re-running the seeder is safe: records are matched by name (or SKU for items) and
  * only missing ones are added. Opening stock is applied only when an item is first created.
@@ -27,83 +35,73 @@ export type SeedItem = {
 };
 
 export const CATEGORIES: SeedCategory[] = [
-  { name: "Office Supplies", description: "Paper, pens, filing and desk consumables" },
-  { name: "Electronics", description: "Computer accessories, cables and small devices" },
-  { name: "Furniture", description: "Chairs, tables and storage" },
-  { name: "Cleaning Supplies", description: "Janitorial and sanitation products" },
-  { name: "Hardware & Tools", description: "Hand tools, fasteners and electrical" },
-  { name: "Packaging", description: "Boxes, tape and shipping materials" },
-  { name: "Pantry", description: "Coffee, water and breakroom supplies" },
+  { name: "Containers", description: "5-gallon round and slim containers, smaller gallons" },
+  { name: "Caps & Seals", description: "Container caps, faucets, cap seals / shrink seals, bottle caps" },
+  { name: "Bottles & Labels", description: "Empty PET bottles for bottled water, brand stickers and labels" },
+  { name: "Filters & Treatment", description: "Sediment and carbon filters, RO membrane, UV lamp, softener salt and resin" },
+  { name: "Cleaning & Sanitation", description: "Container sanitizer, brushes, gloves, hairnets and cleaning supplies" },
+  { name: "Dispensers & Accessories", description: "Water dispensers, pumps and stands for resale" },
 ];
 
 export const LOCATIONS: SeedLocation[] = [
-  { name: "Main Warehouse", address: "Main warehouse address (edit me)" },
-  { name: "Branch Store", address: "Branch store address (edit me)" },
-  { name: "Showroom", address: "Showroom address (edit me)" },
+  { name: "Refilling Station", address: "Station address (edit me)" },
+  { name: "Stock Room", address: "Storage area for supplies and spare containers (edit me)" },
 ];
 
 export const SUPPLIERS: SeedSupplier[] = [
-  { name: "Prime Office Trading", contactPerson: "Sales Desk", email: "sales@primeoffice.example", phone: "0917 100 0001" },
-  { name: "TechLink Distributors", contactPerson: "Account Manager", email: "orders@techlink.example", phone: "0917 100 0002" },
-  { name: "Comfort Furniture Co.", contactPerson: "Orders", email: "orders@comfortfurniture.example", phone: "0917 100 0003" },
-  { name: "CleanPro Supply", contactPerson: "Sales", email: "hello@cleanpro.example", phone: "0917 100 0004" },
-  { name: "BuildRight Hardware", contactPerson: "Counter Sales", email: "sales@buildright.example", phone: "0917 100 0005" },
-  { name: "PackMaster Inc.", contactPerson: "Customer Service", email: "cs@packmaster.example", phone: "0917 100 0006" },
+  { name: "AquaPure Equipment Supply", contactPerson: "Sales Desk", email: "sales@aquapure.example", phone: "0917 200 0001" },
+  { name: "PolyCon Containers Mfg.", contactPerson: "Orders", email: "orders@polycon.example", phone: "0917 200 0002" },
+  { name: "SealTech Packaging", contactPerson: "Account Manager", email: "orders@sealtech.example", phone: "0917 200 0003" },
+  { name: "SaltMaster Trading", contactPerson: "Counter Sales", email: "sales@saltmaster.example", phone: "0917 200 0004" },
+  { name: "CleanPro Supply", contactPerson: "Sales", email: "hello@cleanpro.example", phone: "0917 200 0005" },
+  { name: "CoolFlow Appliances", contactPerson: "Dealer Desk", email: "dealers@coolflow.example", phone: "0917 200 0006" },
 ];
 
-const W = "Main Warehouse";
-const B = "Branch Store";
-const S = "Showroom";
+const ST = "Refilling Station";
+const RM = "Stock Room";
 
 export const ITEMS: SeedItem[] = [
-  // Office Supplies
-  { sku: "OF-A4-REAM", name: "A4 Bond Paper 70gsm (ream)", category: "Office Supplies", unit: "ream", cost: 210, price: 285, reorderLevel: 40, supplier: "Prime Office Trading", stock: { [W]: 180, [B]: 35, [S]: 10 } },
-  { sku: "OF-LGL-REAM", name: "Legal Bond Paper 70gsm (ream)", category: "Office Supplies", unit: "ream", cost: 240, price: 320, reorderLevel: 25, supplier: "Prime Office Trading", stock: { [W]: 90, [B]: 20 } },
-  { sku: "OF-PEN-BLK", name: "Ballpen Black (box of 12)", category: "Office Supplies", unit: "box", cost: 85, price: 125, reorderLevel: 20, supplier: "Prime Office Trading", stock: { [W]: 75, [B]: 18, [S]: 6 } },
-  { sku: "OF-PEN-BLU", name: "Ballpen Blue (box of 12)", category: "Office Supplies", unit: "box", cost: 85, price: 125, reorderLevel: 20, supplier: "Prime Office Trading", stock: { [W]: 60, [B]: 12 } },
-  { sku: "OF-STPL-01", name: "Heavy Duty Stapler", category: "Office Supplies", unit: "pcs", cost: 320, price: 480, reorderLevel: 8, supplier: "Prime Office Trading", stock: { [W]: 24, [B]: 5, [S]: 3 } },
-  { sku: "OF-STPW-35", name: "Staple Wire No. 35 (box)", category: "Office Supplies", unit: "box", cost: 28, price: 45, reorderLevel: 30, supplier: "Prime Office Trading", stock: { [W]: 140, [B]: 25 } },
-  { sku: "OF-FLDR-LGL", name: "Expanding Folder Legal", category: "Office Supplies", unit: "pcs", cost: 45, price: 75, reorderLevel: 30, supplier: "Prime Office Trading", stock: { [W]: 110, [B]: 22 } },
-  { sku: "OF-NOTE-3X3", name: "Sticky Notes 3x3 (pad)", category: "Office Supplies", unit: "pad", cost: 22, price: 40, reorderLevel: 50, supplier: "Prime Office Trading", stock: { [W]: 260, [B]: 40, [S]: 15 } },
-  { sku: "OF-MRKR-WB", name: "Whiteboard Marker (set of 4)", category: "Office Supplies", unit: "set", cost: 110, price: 165, reorderLevel: 15, supplier: "Prime Office Trading", stock: { [W]: 14, [B]: 4 } },
+  // Containers (sold to new customers, also used as station stock)
+  { sku: "CT-5G-RND", name: "5-Gallon Round Container (PC)", category: "Containers", unit: "pcs", cost: 230, price: 300, reorderLevel: 20, supplier: "PolyCon Containers Mfg.", stock: { [ST]: 25, [RM]: 50 } },
+  { sku: "CT-5G-SLM", name: "5-Gallon Slim Container with Faucet", category: "Containers", unit: "pcs", cost: 220, price: 280, reorderLevel: 20, supplier: "PolyCon Containers Mfg.", stock: { [ST]: 20, [RM]: 45 } },
+  { sku: "CT-3G-SLM", name: "3-Gallon Slim Container with Faucet", category: "Containers", unit: "pcs", cost: 170, price: 220, reorderLevel: 8, supplier: "PolyCon Containers Mfg.", stock: { [ST]: 6, [RM]: 18 } },
+  { sku: "CT-2G-SLM", name: "2.5-Gallon Slim Container", category: "Containers", unit: "pcs", cost: 140, price: 180, reorderLevel: 8, supplier: "PolyCon Containers Mfg.", stock: { [ST]: 5, [RM]: 15 } },
 
-  // Electronics
-  { sku: "EL-MOUSE-WL", name: "Wireless Mouse", category: "Electronics", unit: "pcs", cost: 350, price: 550, reorderLevel: 15, supplier: "TechLink Distributors", stock: { [W]: 60, [B]: 12, [S]: 6 } },
-  { sku: "EL-KB-USB", name: "USB Keyboard", category: "Electronics", unit: "pcs", cost: 450, price: 690, reorderLevel: 12, supplier: "TechLink Distributors", stock: { [W]: 45, [B]: 10, [S]: 4 } },
-  { sku: "EL-HDMI-2M", name: "HDMI Cable 2m", category: "Electronics", unit: "pcs", cost: 120, price: 250, reorderLevel: 30, supplier: "TechLink Distributors", stock: { [W]: 26, [B]: 6 } },
-  { sku: "EL-FLASH-64", name: "USB Flash Drive 64GB", category: "Electronics", unit: "pcs", cost: 290, price: 450, reorderLevel: 20, supplier: "TechLink Distributors", stock: { [W]: 70, [B]: 15, [S]: 8 } },
-  { sku: "EL-EXT-4G", name: "Extension Cord 4-Gang 3m", category: "Electronics", unit: "pcs", cost: 380, price: 590, reorderLevel: 10, supplier: "TechLink Distributors", stock: { [W]: 32, [B]: 8, [S]: 4 } },
-  { sku: "EL-HDST-01", name: "USB Headset with Mic", category: "Electronics", unit: "pcs", cost: 650, price: 990, reorderLevel: 8, supplier: "TechLink Distributors", stock: { [W]: 5, [B]: 2 } },
-  { sku: "EL-WEBC-1080", name: "Webcam 1080p", category: "Electronics", unit: "pcs", cost: 1250, price: 1890, reorderLevel: 5, supplier: "TechLink Distributors", stock: { [W]: 12, [S]: 2 } },
+  // Caps & Seals (consumed with every refill)
+  { sku: "CS-SEAL-RND", name: "Cap Seal / Shrink Seal - Round", category: "Caps & Seals", unit: "pcs", cost: 0.35, price: 0, reorderLevel: 1000, supplier: "SealTech Packaging", stock: { [ST]: 1500, [RM]: 4000 }, description: "One per round container refill" },
+  { sku: "CS-SEAL-SLM", name: "Cap Seal / Shrink Seal - Slim", category: "Caps & Seals", unit: "pcs", cost: 0.35, price: 0, reorderLevel: 1000, supplier: "SealTech Packaging", stock: { [ST]: 1200, [RM]: 3500 }, description: "One per slim container refill" },
+  { sku: "CS-CAP-RND", name: "Non-spill Cap - Round Container", category: "Caps & Seals", unit: "pcs", cost: 6, price: 10, reorderLevel: 200, supplier: "PolyCon Containers Mfg.", stock: { [ST]: 300, [RM]: 700 } },
+  { sku: "CS-CAP-SLM", name: "Cap - Slim Container", category: "Caps & Seals", unit: "pcs", cost: 5, price: 10, reorderLevel: 200, supplier: "PolyCon Containers Mfg.", stock: { [ST]: 250, [RM]: 600 } },
+  { sku: "CS-FCT-SLM", name: "Replacement Faucet - Slim Container", category: "Caps & Seals", unit: "pcs", cost: 18, price: 35, reorderLevel: 30, supplier: "PolyCon Containers Mfg.", stock: { [ST]: 25, [RM]: 60 } },
+  { sku: "CS-BCAP-28", name: "Bottle Cap 28mm (PET bottles)", category: "Caps & Seals", unit: "pcs", cost: 0.5, price: 0, reorderLevel: 500, supplier: "SealTech Packaging", stock: { [RM]: 2500 } },
 
-  // Furniture
-  { sku: "FU-CHAIR-MESH", name: "Mesh Office Chair", category: "Furniture", unit: "pcs", cost: 2500, price: 3800, reorderLevel: 10, supplier: "Comfort Furniture Co.", stock: { [W]: 18, [S]: 4 } },
-  { sku: "FU-CHAIR-MON", name: "Monobloc Chair", category: "Furniture", unit: "pcs", cost: 280, price: 420, reorderLevel: 30, supplier: "Comfort Furniture Co.", stock: { [W]: 120, [B]: 20 } },
-  { sku: "FU-DESK-120", name: "Office Desk 120cm", category: "Furniture", unit: "pcs", cost: 4200, price: 6500, reorderLevel: 4, supplier: "Comfort Furniture Co.", stock: { [W]: 9, [S]: 2 } },
-  { sku: "FU-CAB-4D", name: "Steel Filing Cabinet 4-Drawer", category: "Furniture", unit: "pcs", cost: 5800, price: 8200, reorderLevel: 3, supplier: "Comfort Furniture Co.", stock: { [W]: 6, [S]: 1 } },
-  { sku: "FU-SHELF-5L", name: "Metal Storage Shelf 5-Layer", category: "Furniture", unit: "pcs", cost: 1900, price: 2850, reorderLevel: 5, supplier: "Comfort Furniture Co.", stock: { [W]: 3 } },
+  // Bottles & Labels
+  { sku: "BL-BTL-500", name: "Empty PET Bottle 500ml", category: "Bottles & Labels", unit: "pcs", cost: 3.5, price: 0, reorderLevel: 300, supplier: "SealTech Packaging", stock: { [RM]: 1200 } },
+  { sku: "BL-BTL-1L", name: "Empty PET Bottle 1L", category: "Bottles & Labels", unit: "pcs", cost: 5, price: 0, reorderLevel: 200, supplier: "SealTech Packaging", stock: { [RM]: 600 } },
+  { sku: "BL-STK-GAL", name: "Brand Sticker - Gallon", category: "Bottles & Labels", unit: "pcs", cost: 1.5, price: 0, reorderLevel: 500, supplier: "SealTech Packaging", stock: { [ST]: 600, [RM]: 1500 } },
+  { sku: "BL-LBL-BTL", name: "Bottle Label - 500ml / 1L", category: "Bottles & Labels", unit: "pcs", cost: 0.8, price: 0, reorderLevel: 500, supplier: "SealTech Packaging", stock: { [RM]: 1800 } },
 
-  // Cleaning Supplies
-  { sku: "CL-ALC-1G", name: "Isopropyl Alcohol 70% (1 gal)", category: "Cleaning Supplies", unit: "gal", cost: 320, price: 450, reorderLevel: 20, supplier: "CleanPro Supply", stock: { [W]: 80, [B]: 15, [S]: 5 } },
-  { sku: "CL-DISH-1L", name: "Dishwashing Liquid 1L", category: "Cleaning Supplies", unit: "btl", cost: 95, price: 145, reorderLevel: 25, supplier: "CleanPro Supply", stock: { [W]: 70, [B]: 14 } },
-  { sku: "CL-TISS-12", name: "Bathroom Tissue (pack of 12)", category: "Cleaning Supplies", unit: "pack", cost: 210, price: 295, reorderLevel: 30, supplier: "CleanPro Supply", stock: { [W]: 95, [B]: 20, [S]: 6 } },
-  { sku: "CL-TRASH-XL", name: "Trash Bags XL (roll of 10)", category: "Cleaning Supplies", unit: "roll", cost: 65, price: 99, reorderLevel: 40, supplier: "CleanPro Supply", stock: { [W]: 150, [B]: 30 } },
-  { sku: "CL-MOP-01", name: "Floor Mop with Handle", category: "Cleaning Supplies", unit: "pcs", cost: 240, price: 360, reorderLevel: 6, supplier: "CleanPro Supply", stock: { [W]: 0, [B]: 2 } },
+  // Filters & Treatment (replaced on a schedule)
+  { sku: "FT-SED-5M", name: 'Sediment Filter 5 Micron 20" (Big Blue)', category: "Filters & Treatment", unit: "pcs", cost: 350, price: 0, reorderLevel: 4, supplier: "AquaPure Equipment Supply", stock: { [RM]: 12 }, description: "Replace every 2 to 4 weeks depending on source water" },
+  { sku: "FT-SED-1M", name: 'Sediment Filter 1 Micron 20"', category: "Filters & Treatment", unit: "pcs", cost: 380, price: 0, reorderLevel: 4, supplier: "AquaPure Equipment Supply", stock: { [RM]: 10 } },
+  { sku: "FT-CARB-20", name: 'Carbon Block Filter 20"', category: "Filters & Treatment", unit: "pcs", cost: 650, price: 0, reorderLevel: 2, supplier: "AquaPure Equipment Supply", stock: { [RM]: 5 }, description: "Replace monthly or when taste changes" },
+  { sku: "FT-PCARB", name: "Post-Carbon Inline Filter", category: "Filters & Treatment", unit: "pcs", cost: 280, price: 0, reorderLevel: 2, supplier: "AquaPure Equipment Supply", stock: { [RM]: 3 } },
+  { sku: "FT-RO-4040", name: "RO Membrane 4040", category: "Filters & Treatment", unit: "pcs", cost: 9500, price: 0, reorderLevel: 1, supplier: "AquaPure Equipment Supply", stock: { [RM]: 2 }, description: "Typically lasts 2 to 3 years" },
+  { sku: "FT-UV-LAMP", name: "UV Sterilizer Lamp (replacement)", category: "Filters & Treatment", unit: "pcs", cost: 1800, price: 0, reorderLevel: 1, supplier: "AquaPure Equipment Supply", stock: { [RM]: 2 }, description: "About 9,000 hours / 1 year of use" },
+  { sku: "FT-SALT-50", name: "Solar Salt for Softener (50 kg)", category: "Filters & Treatment", unit: "sack", cost: 650, price: 0, reorderLevel: 3, supplier: "SaltMaster Trading", stock: { [RM]: 10 } },
+  { sku: "FT-RESIN-25", name: "Softener Resin (25 L bag)", category: "Filters & Treatment", unit: "bag", cost: 3500, price: 0, reorderLevel: 1, supplier: "AquaPure Equipment Supply", stock: { [RM]: 1 } },
 
-  // Hardware & Tools
-  { sku: "HW-SCRW-SET", name: "Screwdriver Set (8 pcs)", category: "Hardware & Tools", unit: "set", cost: 380, price: 560, reorderLevel: 8, supplier: "BuildRight Hardware", stock: { [W]: 22, [B]: 5 } },
-  { sku: "HW-HAMMER-16", name: "Claw Hammer 16oz", category: "Hardware & Tools", unit: "pcs", cost: 290, price: 430, reorderLevel: 8, supplier: "BuildRight Hardware", stock: { [W]: 18, [B]: 4 } },
-  { sku: "HW-TAPE-5M", name: "Measuring Tape 5m", category: "Hardware & Tools", unit: "pcs", cost: 150, price: 230, reorderLevel: 12, supplier: "BuildRight Hardware", stock: { [W]: 40, [B]: 8, [S]: 3 } },
-  { sku: "HW-BULB-9W", name: "LED Bulb 9W Daylight", category: "Hardware & Tools", unit: "pcs", cost: 75, price: 125, reorderLevel: 50, supplier: "BuildRight Hardware", stock: { [W]: 240, [B]: 40, [S]: 20 } },
-  { sku: "HW-ETAPE-BLK", name: "Electrical Tape Black", category: "Hardware & Tools", unit: "roll", cost: 25, price: 45, reorderLevel: 40, supplier: "BuildRight Hardware", stock: { [W]: 35, [B]: 6 } },
+  // Cleaning & Sanitation
+  { sku: "CL-SANI-1G", name: "Food-grade Sanitizer (1 gal)", category: "Cleaning & Sanitation", unit: "gal", cost: 480, price: 0, reorderLevel: 2, supplier: "CleanPro Supply", stock: { [ST]: 2, [RM]: 4 } },
+  { sku: "CL-BRUSH", name: "Container Washing Brush", category: "Cleaning & Sanitation", unit: "pcs", cost: 120, price: 0, reorderLevel: 3, supplier: "CleanPro Supply", stock: { [ST]: 3, [RM]: 4 } },
+  { sku: "CL-DISH-1L", name: "Dishwashing Liquid 1L", category: "Cleaning & Sanitation", unit: "btl", cost: 95, price: 0, reorderLevel: 4, supplier: "CleanPro Supply", stock: { [ST]: 3, [RM]: 8 } },
+  { sku: "CL-GLOVE", name: "Disposable Gloves (box of 100)", category: "Cleaning & Sanitation", unit: "box", cost: 220, price: 0, reorderLevel: 2, supplier: "CleanPro Supply", stock: { [ST]: 1, [RM]: 4 } },
+  { sku: "CL-HNET", name: "Hairnet (pack of 100)", category: "Cleaning & Sanitation", unit: "pack", cost: 150, price: 0, reorderLevel: 2, supplier: "CleanPro Supply", stock: { [ST]: 1, [RM]: 3 } },
 
-  // Packaging
-  { sku: "PK-BOX-MED", name: "Corrugated Box Medium", category: "Packaging", unit: "pcs", cost: 32, price: 55, reorderLevel: 100, supplier: "PackMaster Inc.", stock: { [W]: 400, [B]: 60 } },
-  { sku: "PK-TAPE-CLR", name: "Packaging Tape Clear 2in", category: "Packaging", unit: "roll", cost: 38, price: 65, reorderLevel: 60, supplier: "PackMaster Inc.", stock: { [W]: 220, [B]: 30, [S]: 10 } },
-  { sku: "PK-BUBB-1M", name: "Bubble Wrap 1m x 50m", category: "Packaging", unit: "roll", cost: 650, price: 950, reorderLevel: 5, supplier: "PackMaster Inc.", stock: { [W]: 14 } },
-
-  // Pantry
-  { sku: "PN-COFF-3IN1", name: "3-in-1 Coffee (pack of 30)", category: "Pantry", unit: "pack", cost: 210, price: 290, reorderLevel: 20, supplier: "Prime Office Trading", stock: { [W]: 65, [B]: 12, [S]: 4 } },
-  { sku: "PN-WATR-500", name: "Bottled Water 500ml (case of 24)", category: "Pantry", unit: "case", cost: 180, price: 260, reorderLevel: 25, supplier: "Prime Office Trading", stock: { [W]: 22, [B]: 6 } },
-  { sku: "PN-CUP-8OZ", name: "Paper Cups 8oz (pack of 50)", category: "Pantry", unit: "pack", cost: 70, price: 110, reorderLevel: 30, supplier: "Prime Office Trading", stock: { [W]: 120, [B]: 18 } },
+  // Dispensers & Accessories (for resale)
+  { sku: "DA-DSP-TOP", name: "Hot & Cold Dispenser - Top Load", category: "Dispensers & Accessories", unit: "pcs", cost: 4200, price: 5500, reorderLevel: 2, supplier: "CoolFlow Appliances", stock: { [ST]: 2, [RM]: 3 } },
+  { sku: "DA-DSP-BTM", name: "Hot & Cold Dispenser - Bottom Load", category: "Dispensers & Accessories", unit: "pcs", cost: 7800, price: 9800, reorderLevel: 1, supplier: "CoolFlow Appliances", stock: { [ST]: 1, [RM]: 1 } },
+  { sku: "DA-PUMP-MAN", name: "Manual Water Pump", category: "Dispensers & Accessories", unit: "pcs", cost: 60, price: 120, reorderLevel: 10, supplier: "CoolFlow Appliances", stock: { [ST]: 12, [RM]: 20 } },
+  { sku: "DA-PUMP-USB", name: "Rechargeable Electric Water Pump", category: "Dispensers & Accessories", unit: "pcs", cost: 180, price: 299, reorderLevel: 8, supplier: "CoolFlow Appliances", stock: { [ST]: 8, [RM]: 12 } },
+  { sku: "DA-STAND", name: "Gallon Stand / Holder", category: "Dispensers & Accessories", unit: "pcs", cost: 250, price: 400, reorderLevel: 3, supplier: "CoolFlow Appliances", stock: { [ST]: 3, [RM]: 5 } },
 ];

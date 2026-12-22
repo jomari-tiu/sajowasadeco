@@ -8,7 +8,7 @@ import { PageHeader, Pagination, TableMessage } from "@/components/common";
 import { MovementBadge, Qty } from "@/components/movement";
 import { useAuth } from "@/context/AuthContext";
 import { useItem, useMovements } from "@/hooks/queries";
-import { capitalize, formatDateTime, formatMoney, formatNumber } from "@/lib/format";
+import { formatDateTime, formatMoney, formatNumber, formatSellingPrice, reasonLabel } from "@/lib/format";
 import { ItemFormDialog } from "./ItemFormDialog";
 import { StockBadge } from "./ItemsPage";
 
@@ -28,7 +28,7 @@ export default function ItemDetailPage() {
     ["Category", item.categoryName ?? "—"],
     ["Unit", item.unit],
     ["Cost price", formatMoney(item.costPrice)],
-    ["Selling price", formatMoney(item.sellingPrice)],
+    ["Selling price", formatSellingPrice(item.sellingPrice)],
     ["Reorder level", formatNumber(item.reorderLevel)],
     ["Stock value", formatMoney(item.quantity * Number(item.costPrice))],
     ["Status", item.isActive ? "Active" : "Inactive"],
@@ -132,13 +132,13 @@ export default function ItemDetailPage() {
                     <TableCell className="text-xs whitespace-nowrap">{formatDateTime(m.createdAt)}</TableCell>
                     <TableCell>
                       <MovementBadge type={m.type} />
-                      <span className="text-muted-foreground ml-2 text-xs">{capitalize(m.reason)}</span>
+                      <span className="text-muted-foreground ml-2 text-xs">{reasonLabel(m.reason)}</span>
                     </TableCell>
                     <TableCell className="hidden sm:table-cell">{m.locationName}</TableCell>
                     <TableCell className="hidden md:table-cell">{m.referenceNo ?? "—"}</TableCell>
                     <TableCell className="text-muted-foreground hidden md:table-cell">{m.userName}</TableCell>
                     <TableCell className="text-right">
-                      <Qty value={m.quantity} />
+                      <Qty value={m.quantity} location={m.locationName} />
                     </TableCell>
                   </TableRow>
                 ))

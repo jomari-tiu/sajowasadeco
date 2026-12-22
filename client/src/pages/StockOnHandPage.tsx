@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { PageHeader, SearchInput, TableMessage, useDebounced } from "@/components/common";
+import { InfoTip, PageHeader, SearchInput, TableMessage, useDebounced } from "@/components/common";
 import { SelectField } from "@/components/SelectField";
 import { useAllMaster, useStockOnHand } from "@/hooks/queries";
 import { downloadCsv, formatMoney, formatNumber } from "@/lib/format";
@@ -80,8 +80,14 @@ export default function StockOnHandPage() {
                 <TableHead>SKU</TableHead>
                 <TableHead>Item</TableHead>
                 <TableHead className="hidden md:table-cell">Category</TableHead>
-                <TableHead className="text-right">On hand</TableHead>
-                <TableHead className="hidden text-right sm:table-cell">Reorder</TableHead>
+                <TableHead className="text-right">
+                  On hand
+                  <InfoTip content="Quantity currently in stock for the selected location (or all locations). Orange means low stock; red means out of stock." />
+                </TableHead>
+                <TableHead className="hidden text-right sm:table-cell">
+                  Reorder
+                  <InfoTip content="Reorder level: when stock drops to this number or below, the item is flagged as low stock on the dashboard." />
+                </TableHead>
                 <TableHead className="hidden text-right lg:table-cell">Unit cost</TableHead>
                 <TableHead className="text-right">Value</TableHead>
               </TableRow>

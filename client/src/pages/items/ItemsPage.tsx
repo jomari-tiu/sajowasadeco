@@ -5,11 +5,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { PageHeader, Pagination, SearchInput, TableMessage, useDebounced } from "@/components/common";
+import { Hint, InfoTip, PageHeader, Pagination, SearchInput, TableMessage, useDebounced } from "@/components/common";
 import { SelectField } from "@/components/SelectField";
 import { useAuth } from "@/context/AuthContext";
 import { useAllMaster, useItems } from "@/hooks/queries";
-import { formatMoney, formatNumber } from "@/lib/format";
+import { formatMoney, formatNumber, formatSellingPrice } from "@/lib/format";
 import type { ItemRow } from "@/lib/types";
 import { ItemFormDialog } from "./ItemFormDialog";
 
@@ -20,10 +20,18 @@ export function StockBadge({ quantity, reorderLevel, unit }: { quantity: number;
       : quantity <= reorderLevel
         ? "bg-highlight-soft text-highlight-soft-foreground"
         : "bg-secondary text-secondary-foreground";
+  const tip =
+    quantity === 0
+      ? "Out of stock. Record a Stock In when new stock arrives."
+      : quantity <= reorderLevel
+        ? `Low stock: at or below the reorder level of ${formatNumber(reorderLevel)} ${unit}. Time to reorder.`
+        : `Quantity currently in stock. Reorder level: ${formatNumber(reorderLevel)} ${unit}.`;
   return (
-    <Badge variant="secondary" className={`font-semibold tabular-nums ${cls}`}>
-      {formatNumber(quantity)} {unit}
-    </Badge>
+    <Hint content={tip}>
+      <Badge variant="secondary" className={`font-semibold tabular-nums ${cls}`}>
+        {formatNumber(quantity)} {unit}
+      </Badge>
+    </Hint>
   );
 }
 
@@ -95,7 +103,10 @@ export default function ItemsPage() {
                 <TableHead className="hidden md:table-cell">Category</TableHead>
                 <TableHead className="hidden text-right sm:table-cell">Cost</TableHead>
                 <TableHead className="hidden text-right lg:table-cell">Price</TableHead>
-                <TableHead className="text-right">On hand</TableHead>
+                <TableHead className="text-right">
+                  On hand
+                  <InfoTip content="Total quantity left across all locations. Orange means low stock (at or below the reorder level); red means out of stock." />
+                </TableHead>
                 {isAdmin && <TableHead className="w-10" />}
               </TableRow>
             </TableHeader>
@@ -118,7 +129,9 @@ export default function ItemsPage() {
                     </TableCell>
                     <TableCell className="text-muted-foreground hidden md:table-cell">{item.categoryName ?? "—"}</TableCell>
                     <TableCell className="hidden text-right tabular-nums sm:table-cell">{formatMoney(item.costPrice)}</TableCell>
-                    <TableCell className="hidden text-right tabular-nums lg:table-cell">{formatMoney(item.sellingPrice)}</TableCell>
+                    <TableCell className={`hidden text-right tabular-nums lg:table-cell ${Number(item.sellingPrice) > 0 ? "" : "text-muted-foreground text-xs"}`}>
+                      {formatSellingPrice(item.sellingPrice)}
+                    </TableCell>
                     <TableCell className="text-right">
                       <StockBadge quantity={item.quantity} reorderLevel={item.reorderLevel} unit={item.unit} />
                     </TableCell>

@@ -141,7 +141,7 @@ export default function AdjustmentPage() {
             </div>
 
             <Field label="Reason / remarks" htmlFor="remarks" error={errors.remarks?.message}>
-              <Textarea id="remarks" rows={2} placeholder="e.g. Monthly physical count, found 2 damaged" {...register("remarks")} />
+              <Textarea id="remarks" rows={2} placeholder="e.g. Monthly count, 35 seals damaged during heat shrinking" {...register("remarks")} />
             </Field>
             <div className="flex justify-end">
               <Button type="submit" disabled={record.isPending || diff === 0}>

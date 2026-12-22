@@ -15,6 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardAction } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Hint } from "@/components/common";
 import { MovementBadge, Qty } from "@/components/movement";
 import { useAuth } from "@/context/AuthContext";
 import { useDashboard } from "@/hooks/queries";
@@ -88,7 +89,7 @@ export default function DashboardPage() {
           icon={AlertTriangle}
           tone="orange"
         />
-        <Stat label="Locations" value={data && formatNumber(data.totals.locations)} hint="Warehouses & branches" icon={MapPin} tone="sky" />
+        <Stat label="Locations" value={data && formatNumber(data.totals.locations)} hint="Station & storage areas" icon={MapPin} tone="sky" />
       </div>
 
       {actions.length > 0 && (
@@ -155,9 +156,11 @@ export default function DashboardPage() {
                       <p className="truncate text-sm font-medium">{i.name}</p>
                       <p className="text-muted-foreground font-mono text-[11px]">{i.sku}</p>
                     </div>
-                    <p className={cn("shrink-0 text-sm font-semibold tabular-nums", i.quantity === 0 ? "text-destructive" : "text-highlight-soft-foreground")}>
-                      {i.quantity} <span className="text-muted-foreground font-normal">/ {i.reorderLevel} {i.unit}</span>
-                    </p>
+                    <Hint content={`${i.quantity} ${i.unit} left. Reorder level is ${i.reorderLevel} ${i.unit}; the item is flagged when stock drops to that number or below.`}>
+                      <span className={cn("shrink-0 text-sm font-semibold tabular-nums", i.quantity === 0 ? "text-destructive" : "text-highlight-soft-foreground")}>
+                        {i.quantity} <span className="text-muted-foreground font-normal">/ {i.reorderLevel} {i.unit}</span>
+                      </span>
+                    </Hint>
                   </div>
                   <div className="bg-muted mt-2 h-1.5 overflow-hidden rounded-full">
                     <div className={cn("h-full rounded-full", i.quantity === 0 ? "bg-destructive" : "bg-highlight")} style={{ width: `${Math.max(pct, 3)}%` }} />
@@ -194,7 +197,7 @@ export default function DashboardPage() {
                 <div className="flex shrink-0 items-center gap-3">
                   <MovementBadge type={m.type} />
                   <span className="w-16 text-right">
-                    <Qty value={m.quantity} unit={m.itemUnit} />
+                    <Qty value={m.quantity} unit={m.itemUnit} location={m.locationName} />
                   </span>
                 </div>
               </div>

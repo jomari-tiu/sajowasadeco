@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Navigate, useLocation, useNavigate } from "react-router";
-import { BarChart3, Boxes, Eye, EyeOff, History, ShieldCheck } from "lucide-react";
+import { BarChart3, Boxes, Droplets, Eye, EyeOff, History, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -57,7 +57,7 @@ export default function LoginPage() {
 
         <div className="relative flex items-center gap-2.5">
           <div className="relative grid size-10 place-items-center rounded-xl bg-white text-primary">
-            <Boxes className="size-5" />
+            <Droplets className="size-5" />
             <span className="bg-highlight ring-sidebar absolute -top-0.5 -right-0.5 size-3 rounded-full ring-2" />
           </div>
           <div className="leading-tight">
@@ -70,7 +70,7 @@ export default function LoginPage() {
           <h2 className="text-4xl leading-tight font-semibold tracking-tight">
             Keep every item <span className="text-highlight">accounted for.</span>
           </h2>
-          <p className="mt-4 text-white/70">A simple system to receive, release, transfer and count your stock.</p>
+          <p className="mt-4 text-white/70">A simple system to track your containers, seals, filters and supplies, from the stock room to every refill.</p>
           <div className="mt-10 grid gap-5">
             {FEATURES.map(({ icon: Icon, title, text }) => (
               <div key={title} className="flex gap-4">
@@ -96,7 +96,7 @@ export default function LoginPage() {
         <div className="w-full max-w-sm">
           <div className="mb-8 flex items-center gap-2.5 lg:hidden">
             <div className="bg-primary text-primary-foreground grid size-10 place-items-center rounded-xl">
-              <Boxes className="size-5" />
+              <Droplets className="size-5" />
             </div>
             <span className="text-lg font-semibold tracking-tight">{APP_NAME}</span>
           </div>

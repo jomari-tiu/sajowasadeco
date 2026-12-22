@@ -4,7 +4,7 @@
  *
  * Usage:
  *   pnpm db:seed:data                    master data + opening stock
- *   pnpm db:seed:data --with-activity    + ~60 days of sample sales/restocks/transfers (demos only)
+ *   pnpm db:seed:data --with-activity    + ~60 days of sample water-station activity (demos only)
  *
  * Safe to run on every deploy:
  *   - records are matched by name (SKU for items); only missing ones are inserted
@@ -126,13 +126,19 @@ if (withActivity) {
 await pool.end();
 
 /**
- * Simulates normal operations over the last ACTIVITY_DAYS days, with a fixed random seed
- * so every run produces the same history: daily sales, weekly restocks, transfers to the
- * branch, the odd damaged item and a physical count adjustment.
+ * Simulates a water refilling station over the last ACTIVITY_DAYS days, with a fixed random
+ * seed so every run produces the same history:
+ *   - daily refills that use up cap seals (and some caps and stickers)
+ *   - daily sales of containers, pumps, faucets and the odd dispenser
+ *   - weekly bottled-water production (empty bottles, bottle caps, labels)
+ *   - scheduled filter changes, weekly softener salt, a UV lamp replacement
+ *   - cracked / leaking containers
+ *   - weekly purchases into the stock room, transfers from the stock room to the station
+ *   - a monthly physical count
  */
 async function generateActivity() {
   // Deterministic PRNG (mulberry32).
-  let seed = 20261216;
+  let seed = 20261222;
   const rand = () => {
     seed |= 0;
     seed = (seed + 0x6d2b79f5) | 0;
@@ -144,17 +150,17 @@ async function generateActivity() {
   const pick = <T>(arr: T[]) => arr[Math.floor(rand() * arr.length)]!;
 
   const all = await db.select().from(items).where(eq(items.isActive, true));
+  const bySku = new Map(all.map((it) => [it.sku, it]));
   const levels = await db.select().from(stockLevels);
   const qty = new Map(levels.map((l) => [`${l.itemId}|${l.locationId}`, l.quantity]));
   const get = (i: string, l: string) => qty.get(`${i}|${l}`) ?? 0;
   const add = (i: string, l: string, d: number) => qty.set(`${i}|${l}`, get(i, l) + d);
 
-  const wh = locId.get("Main Warehouse") ?? [...locId.values()][0]!;
-  const branch = locId.get("Branch Store");
-  const outlets = [...locId.values()];
+  const station = locId.get("Refilling Station") ?? [...locId.values()][0]!;
+  const room = locId.get("Stock Room") ?? station;
   const supplierOf = new Map(ITEMS.map((it) => [it.sku, it.supplier ? supId.get(it.supplier) : undefined]));
 
-  let inv = 1000;
+  let or = 5000;
   let po = 100;
   let count = 0;
   const at = (daysAgo: number, hour: number) => {
@@ -163,74 +169,122 @@ async function generateActivity() {
     return d;
   };
 
+  /** Records a Stock Out of whatever is available (skips lines with no stock). */
+  const out = async (
+    locationId: string,
+    reason: "sale" | "usage" | "damaged",
+    wanted: [sku: string, q: number][],
+    when: Date,
+    extra: { referenceNo?: string; remarks?: string } = {},
+  ) => {
+    const lines = wanted
+      .map(([sku, q]) => ({ it: bySku.get(sku), q }))
+      .filter((l): l is { it: (typeof all)[number]; q: number } => !!l.it && l.q > 0)
+      .map(({ it, q }) => ({ itemId: it.id, quantity: Math.min(q, get(it.id, locationId)) }))
+      .filter((l) => l.quantity > 0);
+    if (!lines.length) return;
+    await stockOut({ userId: admin!.id, locationId, reason, lines, createdAt: when, ...extra });
+    for (const l of lines) add(l.itemId, locationId, -l.quantity);
+    count++;
+  };
+
+  const resale = ["CT-5G-RND", "CT-5G-SLM", "CT-3G-SLM", "CT-2G-SLM", "DA-PUMP-MAN", "DA-PUMP-USB", "CS-FCT-SLM", "CS-CAP-RND", "DA-STAND"];
+
   for (let d = ACTIVITY_DAYS; d >= 1; d--) {
-    // Daily sales at random outlets.
-    for (let s = int(3, 7); s > 0; s--) {
-      const loc = pick(outlets);
-      const it = pick(all);
-      const q = Number(it.costPrice) >= 1000 ? int(1, 2) : int(1, 8);
-      if (get(it.id, loc) < q) continue;
-      await stockOut({
-        userId: admin!.id,
-        locationId: loc,
-        reason: "sale",
-        referenceNo: `INV-${++inv}`,
-        lines: [{ itemId: it.id, quantity: q }],
-        createdAt: at(d, int(9, 18)),
-      });
-      add(it.id, loc, -q);
-      count++;
+    const weekend = new Date(Date.now() - d * DAY).getDay() % 6 === 0;
+
+    // Refills: every refill uses a cap seal; some need a new cap or sticker.
+    const round = int(25, 45) + (weekend ? 15 : 0);
+    const slim = int(20, 40) + (weekend ? 10 : 0);
+    await out(
+      station,
+      "usage",
+      [
+        ["CS-SEAL-RND", round],
+        ["CS-SEAL-SLM", slim],
+        ["CS-CAP-RND", Math.round(round * 0.1)],
+        ["CS-CAP-SLM", Math.round(slim * 0.1)],
+        ["BL-STK-GAL", Math.round((round + slim) * 0.15)],
+      ],
+      at(d, 19),
+      { remarks: `Used for ${round + slim} refills (${round} round, ${slim} slim)` },
+    );
+
+    // Walk-in sales of containers and accessories.
+    for (let s = int(1, 4); s > 0; s--) {
+      const sku = pick(resale);
+      await out(station, "sale", [[sku, sku.startsWith("CS-") ? int(1, 5) : int(1, 2)]], at(d, int(8, 18)), { referenceNo: `OR-${++or}` });
+    }
+    if (rand() < 0.07) {
+      await out(station, "sale", [[rand() < 0.75 ? "DA-DSP-TOP" : "DA-DSP-BTM", 1]], at(d, int(9, 17)), { referenceNo: `OR-${++or}` });
     }
 
-    // Occasional damaged item.
-    if (rand() < 0.08) {
-      const it = pick(all);
-      if (get(it.id, wh) > 0) {
-        await stockOut({ userId: admin!.id, locationId: wh, reason: "damaged", remarks: "Damaged during handling", lines: [{ itemId: it.id, quantity: 1 }], createdAt: at(d, 16) });
-        add(it.id, wh, -1);
+    // Cracked or leaking containers found during washing.
+    if (rand() < 0.15) {
+      await out(station, "damaged", [[pick(["CT-5G-RND", "CT-5G-SLM"]), 1]], at(d, 15), { remarks: "Cracked / leaking container found during washing" });
+    }
+
+    // Bottled water production twice a week.
+    if (d % 3 === 0) {
+      const b500 = int(48, 96);
+      const b1l = int(24, 48);
+      await out(
+        room,
+        "usage",
+        [["BL-BTL-500", b500], ["BL-BTL-1L", b1l], ["CS-BCAP-28", b500 + b1l], ["BL-LBL-BTL", b500 + b1l]],
+        at(d, 9),
+        { remarks: `Bottled water production: ${b500} x 500ml, ${b1l} x 1L` },
+      );
+    }
+
+    // Maintenance schedule.
+    if (d % 14 === 0) await out(room, "usage", [["FT-SED-5M", 1], ["FT-SED-1M", 1]], at(d, 7), { remarks: "Scheduled sediment filter change" });
+    if (d % 30 === 0) await out(room, "usage", [["FT-CARB-20", 1]], at(d, 7), { remarks: "Monthly carbon filter change" });
+    if (d % 7 === 0) await out(room, "usage", [["FT-SALT-50", 1]], at(d, 7), { remarks: "Softener regeneration" });
+    if (d === 38) await out(room, "usage", [["FT-UV-LAMP", 1]], at(d, 7), { remarks: "UV indicator off; lamp replaced" });
+    if (d % 10 === 0) await out(station, "usage", [["CL-SANI-1G", 1], ["CL-DISH-1L", 1]], at(d, 7), { remarks: "Container washing and sanitation" });
+    if (d % 15 === 0) await out(station, "usage", [["CL-GLOVE", 1], ["CL-HNET", 1]], at(d, 7), { remarks: "Staff hygiene supplies" });
+
+    // Move supplies from the stock room to the station when the station runs low.
+    if (d % 3 === 0) {
+      const lines = all
+        .filter((it) => get(it.id, station) > 0 || ITEMS.find((x) => x.sku === it.sku)?.stock["Refilling Station"])
+        .filter((it) => get(it.id, station) < it.reorderLevel && get(it.id, room) > 0)
+        .map((it) => ({ itemId: it.id, quantity: Math.min(it.reorderLevel * 2 - get(it.id, station), get(it.id, room)) }))
+        .filter((l) => l.quantity > 0);
+      if (lines.length) {
+        await transfer({ userId: admin!.id, fromLocationId: room, toLocationId: station, remarks: "Restock station from stock room", lines, createdAt: at(d, 8) });
+        for (const l of lines) {
+          add(l.itemId, room, -l.quantity);
+          add(l.itemId, station, l.quantity);
+        }
         count++;
       }
     }
 
-    // Weekly restock at the warehouse. Some items are never reordered and nothing is reordered
-    // in the last two weeks, so a realistic handful end up low for the dashboard alerts.
+    // Weekly purchases into the stock room. Some items are skipped and nothing is bought in the
+    // last two weeks, so a realistic handful end up low for the dashboard alerts.
     if (d % 7 === 0 && d > 14) {
-      const toBuy = all.filter((it, idx) => idx % 4 !== 3 && get(it.id, wh) < it.reorderLevel * 1.5 && rand() < 0.75);
+      const total = (id: string) => get(id, room) + get(id, station);
+      const toBuy = all.filter((it, idx) => idx % 5 !== 4 && total(it.id) <= it.reorderLevel * 1.5 && rand() < 0.85);
       const bySupplier = new Map<string | undefined, typeof toBuy>();
       for (const it of toBuy) {
         const key = supplierOf.get(it.sku);
         bySupplier.set(key, [...(bySupplier.get(key) ?? []), it]);
       }
       for (const [supplierId, list] of bySupplier) {
-        const lines = list.map((it) => ({ itemId: it.id, quantity: Math.max(it.reorderLevel * 3, 10) }));
-        await stockIn({ userId: admin!.id, locationId: wh, reason: "purchase", supplierId: supplierId ?? null, referenceNo: `PO-${++po}`, lines, createdAt: at(d, 10) });
-        for (const l of lines) add(l.itemId, wh, l.quantity);
-        count++;
-      }
-    }
-
-    // Replenish the branch from the warehouse every 5 days.
-    if (branch && d % 5 === 0) {
-      const lines = all
-        .filter((it) => get(it.id, branch) < Math.ceil(it.reorderLevel / 3) && get(it.id, wh) > it.reorderLevel)
-        .slice(0, 6)
-        .map((it) => ({ itemId: it.id, quantity: Math.min(Math.ceil(it.reorderLevel / 2), get(it.id, wh) - it.reorderLevel) }))
-        .filter((l) => l.quantity > 0);
-      if (lines.length) {
-        await transfer({ userId: admin!.id, fromLocationId: wh, toLocationId: branch, remarks: "Branch replenishment", lines, createdAt: at(d, 8) });
-        for (const l of lines) {
-          add(l.itemId, wh, -l.quantity);
-          add(l.itemId, branch, l.quantity);
-        }
+        const lines = list.map((it) => ({ itemId: it.id, quantity: Math.max(it.reorderLevel * 3, 2) }));
+        await stockIn({ userId: admin!.id, locationId: room, reason: "purchase", supplierId: supplierId ?? null, referenceNo: `PO-${++po}`, lines, createdAt: at(d, 10) });
+        for (const l of lines) add(l.itemId, room, l.quantity);
         count++;
       }
     }
   }
 
-  // A physical count that found one unit missing.
-  const counted = all.find((it) => get(it.id, wh) > 5);
-  if (counted) {
-    await adjust({ userId: admin!.id, locationId: wh, itemId: counted.id, countedQuantity: get(counted.id, wh) - 1, remarks: "Monthly physical count", createdAt: at(2, 17) });
+  // Monthly physical count at the station: a few cap seals unaccounted for.
+  const seal = bySku.get("CS-SEAL-RND");
+  if (seal && get(seal.id, station) > 50) {
+    await adjust({ userId: admin!.id, locationId: station, itemId: seal.id, countedQuantity: get(seal.id, station) - 35, remarks: "Monthly physical count: seals damaged during heat shrinking", createdAt: at(2, 18) });
     count++;
   }
 

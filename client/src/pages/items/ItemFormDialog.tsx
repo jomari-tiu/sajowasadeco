@@ -130,7 +130,7 @@ export function ItemFormDialog({
             <Field label="SKU" htmlFor="sku" error={errors.sku?.message}>
               <Input id="sku" className="uppercase" {...register("sku")} />
             </Field>
-            <Field label="Unit" htmlFor="unit" error={errors.unit?.message} hint="e.g. pcs, box, ream, kg">
+            <Field label="Unit" htmlFor="unit" error={errors.unit?.message} hint="e.g. pcs, pack, sack, gal">
               <Input id="unit" {...register("unit")} />
             </Field>
           </div>
@@ -156,7 +156,7 @@ export function ItemFormDialog({
             <Field label="Cost price" htmlFor="costPrice" error={errors.costPrice?.message}>
               <Input id="costPrice" type="number" step="0.01" min={0} {...register("costPrice")} />
             </Field>
-            <Field label="Selling price" htmlFor="sellingPrice" error={errors.sellingPrice?.message}>
+            <Field label="Selling price" htmlFor="sellingPrice" error={errors.sellingPrice?.message} hint="0 = not for sale (supplies)">
               <Input id="sellingPrice" type="number" step="0.01" min={0} {...register("sellingPrice")} />
             </Field>
             <Field label="Reorder level" htmlFor="reorderLevel" error={errors.reorderLevel?.message}>

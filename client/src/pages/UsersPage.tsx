@@ -40,7 +40,7 @@ const ROLE_HELP: Record<Role, string> = {
 const ASSIGNABLE: Role[] = ["staff", "viewer"];
 
 const ROLE_CARDS = [
-  { role: "staff" as const, icon: Warehouse, title: "Staff", text: "Warehouse or store personnel who receive, release and transfer stock." },
+  { role: "staff" as const, icon: Warehouse, title: "Staff", text: "Station staff who refill, receive, release and transfer stock." },
   { role: "viewer" as const, icon: Eye, title: "Viewer", text: "Owners, managers or auditors who only need to see stock and reports." },
 ];
 

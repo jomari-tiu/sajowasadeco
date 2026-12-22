@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight, Inbox, Search, type LucideIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, Inbox, Info, Search, type LucideIcon } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -260,5 +261,30 @@ export function ConfirmDialog({
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
+  );
+}
+
+/** Wraps any element with a hover / keyboard-focus tooltip explaining it. */
+export function Hint({ content, children, className, side = "top" }: { content: ReactNode; children: ReactNode; className?: string; side?: "top" | "bottom" | "left" | "right" }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span tabIndex={0} className={`cursor-help rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring ${className ?? ""}`}>
+          {children}
+        </span>
+      </TooltipTrigger>
+      <TooltipContent side={side} className="max-w-64 leading-relaxed">
+        {content}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
+/** Small "i" icon with a tooltip, for table headers and labels. */
+export function InfoTip({ content, label = "More info" }: { content: ReactNode; label?: string }) {
+  return (
+    <Hint content={content} className="text-muted-foreground hover:text-foreground ml-1 inline-flex align-middle">
+      <Info className="size-3.5" aria-label={label} />
+    </Hint>
   );
 }
