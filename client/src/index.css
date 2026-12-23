@@ -148,3 +148,14 @@
     @apply font-sans;
     }
 }
+/* Indeterminate progress bar for the splash screen. */
+@keyframes splash-slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+.splash-bar {
+  animation: splash-slide 1.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash-bar { animation: none; width: 100%; opacity: 0.6; }
+}

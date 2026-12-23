@@ -29,7 +29,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     },
     staleTime: Infinity,
-    retry: false,
+    // A sleeping API host can answer 502/503 or drop the request while it boots:
+    // keep trying for about a minute instead of bouncing to the login page.
+    retry: (count, err) => !(err instanceof ApiError && err.status < 500) && count < 6,
+    retryDelay: (attempt) => Math.min(2000 * 2 ** attempt, 15000),
   });
 
   useEffect(() => {

@@ -24,6 +24,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SplashScreen } from "@/components/SplashScreen";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -210,15 +211,7 @@ export function AppLayout() {
   const crumb = useCrumb();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  if (isLoading)
-    return (
-      <div className="grid h-screen place-items-center">
-        <div className="text-muted-foreground flex items-center gap-3 text-sm">
-          <span className="border-primary size-5 animate-spin rounded-full border-2 border-t-transparent" />
-          Loading...
-        </div>
-      </div>
-    );
+  if (isLoading) return <SplashScreen />;
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
 
   return (
